@@ -1,4 +1,4 @@
-import {FaceLandmarker, FilesetResolver} from './vendor/vision_bundle.mjs';
+import {FaceLandmarker, FilesetResolver} from './vision_bundle.mjs';
 const $=id=>document.getElementById(id);
 const view=$('view'), ctx=view.getContext('2d'), video=$('video');
 const layer=document.createElement('canvas'), paint=layer.getContext('2d');
@@ -44,16 +44,16 @@ function detectPhoto(){
  return false;
 }
 const ready=(async()=>{
- const [obj,im]=await Promise.all([fetch('./assets/face.obj').then(r=>{if(!r.ok)throw Error('網格載入失敗');return r.text()}),loadImage('./assets/face_texture.jpg')]);
+  const [obj,im]=await Promise.all([fetch('./face.obj').then(r=>{if(!r.ok)throw Error('網格載入失敗');return r.text()}),loadImage('./face_texture.jpg')]);
  parseObj(obj);photo=im;makeFlag();
- const files=await FilesetResolver.forVisionTasks('./vendor/wasm');
- detector=await FaceLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:'./assets/face_landmarker.task',delegate:'CPU'},runningMode:'IMAGE',numFaces:1});
+  const files=await FilesetResolver.forVisionTasks('.');
+  detector=await FaceLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:'./face_landmarker.task',delegate:'CPU'},runningMode:'IMAGE',numFaces:1});
  let ok=detectPhoto();await detector.setOptions({runningMode:'VIDEO'});
- exportUV.disabled=!ok;
+  $('exportUV').disabled=!ok;
  status(ok?'照片與模型已載入。':'照片未能自動定位，請使用「手動對齊照片」。');
  return true;
 })();
-ready.catch(e=>status('模型載入失敗：'+e.message+'。請透過啟動程式開啟。'));
+ready.catch(e=>status('模型載入失敗：'+e.message+'。請重新整理網頁。'));
 function warp(target, a,b,c, A,B,C){
  const ux=b[0]-a[0],uy=b[1]-a[1],vx=c[0]-a[0],vy=c[1]-a[1],det=ux*vy-uy*vx;
  if(Math.abs(det)<.001)return;
@@ -116,10 +116,10 @@ function draw(){
 $('start').onclick=async()=>{
  $('start').disabled=true;
  try{
-  await ready;
+    status('正在請求相機權限，請選擇允許。');
   if(!navigator.mediaDevices?.getUserMedia)throw Error('請使用 localhost 或 HTTPS 開啟');
   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:960},height:{ideal:720}},audio:false});
-  video.srcObject=stream;await video.play();
+    video.srcObject=stream;await video.play();status('相機已開啟，正在載入臉部模型。');await ready;
   let scale=Math.min(1,960/video.videoWidth);view.width=layer.width=Math.round(video.videoWidth*scale);view.height=layer.height=Math.round(video.videoHeight*scale);
   running=true;lastTime=-1;$('empty').hidden=true;$('stop').disabled=false;$('shot').disabled=false;
   status('請正面面向攝影機，保持光線充足。');draw();
