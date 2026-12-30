@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AR Face Mesh</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header><div class="eyebrow">LIVE CAMERA · FACE TRACKING</div><h1>AR Face Mesh</h1><p>即時臉部網格與貼圖</p></header>
+<section class="stage" id="stage">
+<canvas id="view" width="960" height="720"></canvas>
+<div id="empty"><strong>開啟攝影機</strong><span>允許瀏覽器使用攝影機以開始追蹤</span></div>
+<div class="badge" id="badge">待啟動</div>
+</section>
+<section class="panel">
+<div class="actions"><button id="start">啟動攝影機</button><button id="stop" disabled>停止</button><button id="shot" disabled>儲存截圖</button></div>
+<div class="controls">
+<label>貼圖模式<select id="mode"><option value="portrait">提供的臉部照片</option><option value="flag">法國三色面具</option><option value="mesh">網格線</option></select></label>
+<label>不透明度 <output id="opacityValue">100%</output><input id="opacity" type="range" min="0" max="100" value="100"></label>
+<label class="check"><input id="mirror" type="checkbox" checked> 鏡像顯示</label>
+</div>
+<div class="actions secondary"><label class="upload">更換照片<input id="file" type="file" accept="image/*"></label><button id="calibrate">手動對齊照片</button><button id="exportUV" disabled>匯出 Unity ARCore 貼圖</button></div>
+<p id="status" role="status">首次啟動需載入本機臉部模型。</p>
+</section>
+<section id="calibration" hidden><h2>照片對齊</h2><p id="instruction"></p><canvas id="source"></canvas><div class="actions"><button id="undo">上一步</button><button id="cancel">取消</button></div></section>
+<footer>影像在本機瀏覽器處理。照片貼合使用三角網格近似，效果會隨角度與光線改變。</footer>
+</main>
+<video id="video" autoplay muted playsinline hidden></video>
+<script type="module" src="app.mjs"></script>
+</body></html>
+
